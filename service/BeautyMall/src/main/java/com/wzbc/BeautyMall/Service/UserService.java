@@ -1,14 +1,20 @@
 package com.wzbc.BeautyMall.Service;
 
+import com.wzbc.BeautyMall.entity.DTO.UserDTO.UserEditDTO;
+
 import com.wzbc.BeautyMall.entity.DTO.UserDTO.UserLoginAndRegDTO;
 import com.wzbc.BeautyMall.entity.DTO.UserDTO.UserMsgDTO;
 import com.wzbc.BeautyMall.entity.DTO.UserDTO.UserPasswordDTO;
 import com.wzbc.BeautyMall.entity.VO.User.UserLoginVO;
 import com.wzbc.BeautyMall.entity.VO.User.UserVO;
 import com.wzbc.BeautyMall.entity.VO.PageVO;
+import java.util.List;
 
 public interface UserService {
-    void editUser(Long id, com.wzbc.BeautyMall.entity.DTO.UserDTO.UserEditDTO dto);
+    /** 查询用户已启用的角色编码（如 ADMIN、USER），未绑定时返回空列表；用户不存在或禁用时抛出业务异常。 */
+    List<String> getUserRoles(Long userId);
+
+    void editUser(Long id, UserEditDTO dto);
 
     void disableUser(Long operatorId, Long id);
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wzbc.BeautyMall.Mapper.CartMapper">
+    <resultMap id="cartMap" type="com.wzbc.BeautyMall.entity.PO.CartPO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    <!-- 锁定用户行，串行化该用户的购物车写入，首次加入也能避免并发重复插入。 -->
+    <select id="lockUser" resultType="java.lang.Long">
+        SELECT id FROM sys_user WHERE id=#{userId} FOR UPDATE
+    </select>
+    <select id="selectByUserAndSku" resultMap="cartMap">
+        SELECT * FROM cart_item WHERE user_id=#{userId} AND sku_id=#{skuId}
+    </select>
+    <select id="selectByUserAndId" resultMap="cartMap">
+        SELECT * FROM cart_item WHERE user_id=#{userId} AND id=#{id}
+    </select>
+    <select id="selectByUser" resultMap="cartMap">
+        SELECT * FROM cart_item WHERE user_id=#{userId} ORDER BY updated_at DESC, id DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO cart_item (user_id,sku_id,quantity,created_at,updated_at)
+        VALUES (#{userId},#{skuId},#{quantity},#{createdAt},#{updatedAt})
+    </insert>
+    <update id="updateQuantity">
+        UPDATE cart_item SET quantity=#{quantity}, updated_at=#{updatedAt}
+        WHERE id=#{id} AND user_id=#{userId}
+    </update>
+    <delete id="deleteByUserAndId">
+        DELETE FROM cart_item WHERE id=#{id} AND user_id=#{userId}
+    </delete>
+</mapper>

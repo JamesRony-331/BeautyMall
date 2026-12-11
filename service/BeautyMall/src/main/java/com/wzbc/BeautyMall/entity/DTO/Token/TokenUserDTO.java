@@ -10,7 +10,37 @@ import java.util.Date;
 
 public class TokenUserDTO
 {
-    private static final String SECRET_KEY = System.getenv("JWT_SECRET");  // 密钥
+    private static final String SECRET_KEY = loadSecretKey();
+
+    private static String loadSecretKey()
+    {
+        String key = System.getProperty("jwt.secret");
+        if (key == null || key.isBlank())
+            key = System.getenv("JWT_SECRET");
+        if (key == null || key.isBlank())
+        {
+            java.nio.file.Path envFile = java.nio.file.Path.of(".env");
+            if (java.nio.file.Files.isRegularFile(envFile))
+            {
+                java.util.Properties properties = new java.util.Properties();
+                try (var reader = java.nio.file.Files.newBufferedReader(envFile))
+                {
+                    properties.load(reader);
+                    key = properties.getProperty("JWT_SECRET");
+                }
+                catch (java.io.IOException e)
+                {
+                    throw new IllegalStateException("无法读取本地 JWT 配置", e);
+                }
+            }
+        }
+        if (key == null || key.isBlank())
+            throw new IllegalStateException("请配置 JWT_SECRET，或设置 jwt.secret 系统属性");
+        if (io.jsonwebtoken.io.Decoders.BASE64.decode(key).length < 32)
+            throw new IllegalStateException("JWT_SECRET 必须为至少 32 字节密钥的 Base64 编码");
+        return key;
+    }
+
 
     // 生成Token
     public static String generateToken(String userId) {

@@ -16,6 +16,4 @@ public class UserEditDTO {
     @Email
     @Size(min = 1, max = 254)
     private String email;
-    @Size(max = 512)
-    private String avatar;
 }

@@ -3,7 +3,7 @@ test('registration validation and success, route guard and mobile layout', async
   let registrations = 0
   await page.route('**/api/sys-user/reg', async (route) => {
     registrations++
-    expect(route.request().headers()['content-type']).toContain('application/x-www-form-urlencoded')
+    expect(route.request().headers()['content-type']).toContain('application/json')
     await route.fulfill({ json: { code: 200, data: '注册成功' } })
   })
   await page.goto('/categories')

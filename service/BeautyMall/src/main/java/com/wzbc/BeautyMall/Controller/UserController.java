@@ -23,14 +23,14 @@ public class UserController extends ABaseController{
     private UserService userService;
 
     @RequestMapping("/reg")
-    public ResponseVO reg(UserLoginAndRegDTO userLoginAndRegDTO) {
+    public ResponseVO reg(@RequestBody UserLoginAndRegDTO userLoginAndRegDTO) {
 
         userService.RegUser(userLoginAndRegDTO);
         return getSuccessResponseVO("注册成功");
     }
 
     @RequestMapping("/login")
-    public ResponseVO login(UserLoginAndRegDTO userLoginAndRegDTO) {
+    public ResponseVO login(@RequestBody UserLoginAndRegDTO userLoginAndRegDTO) {
 
         return getSuccessResponseVO(userService.login(userLoginAndRegDTO));
     }

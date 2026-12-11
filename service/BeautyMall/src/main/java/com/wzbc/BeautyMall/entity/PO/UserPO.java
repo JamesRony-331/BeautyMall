@@ -21,8 +21,6 @@ public class UserPO {
     /** 电子邮箱 */
     private String email;
 
-    /** 头像地址 */
-    private String avatar;
 
     /** 账号状态：0禁用，1正常 */
     private Integer status;

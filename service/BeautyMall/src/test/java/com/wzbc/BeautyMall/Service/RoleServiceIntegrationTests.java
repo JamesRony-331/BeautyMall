@@ -1,5 +1,9 @@
 package com.wzbc.BeautyMall.Service;
 
+import java.util.List;
+import org.springframework.test.context.TestExecutionListeners;
+import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
+
 import com.wzbc.BeautyMall.Mapper.RoleMapper;
 import com.wzbc.BeautyMall.Service.impl.RoleServiceImpl;
 import com.wzbc.BeautyMall.Service.impl.UserServiceImpl;
@@ -23,9 +27,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import javax.sql.DataSource;
 import static org.junit.jupiter.api.Assertions.*;
 
-@org.springframework.test.context.TestExecutionListeners(
-        listeners = org.springframework.test.context.support.DependencyInjectionTestExecutionListener.class,
-        mergeMode = org.springframework.test.context.TestExecutionListeners.MergeMode.REPLACE_DEFAULTS)
+@TestExecutionListeners(
+        listeners = DependencyInjectionTestExecutionListener.class,
+        mergeMode = TestExecutionListeners.MergeMode.REPLACE_DEFAULTS)
 @SpringJUnitConfig(RoleServiceIntegrationTests.Config.class)
 class RoleServiceIntegrationTests {
     @Configuration
@@ -36,16 +40,16 @@ class RoleServiceIntegrationTests {
         @Bean DataSource dataSource() {
             return new DriverManagerDataSource("jdbc:h2:mem:rbac;MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
         }
-        @Bean SqlSessionFactoryBean sqlSessionFactory(DataSource ds) throws Exception {
+        @Bean SqlSessionFactoryBean sqlSessionFactory(@Autowired DataSource ds) throws Exception {
             SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
             factory.setDataSource(ds);
             factory.setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath:mapper/*.xml"));
             return factory;
         }
-        @Bean DataSourceTransactionManager transactionManager(DataSource ds) {
+        @Bean DataSourceTransactionManager transactionManager(@Autowired DataSource ds) {
             return new DataSourceTransactionManager(ds);
         }
-        @Bean JdbcTemplate jdbcTemplate(DataSource ds) { return new JdbcTemplate(ds); }
+        @Bean JdbcTemplate jdbcTemplate(@Autowired DataSource ds) { return new JdbcTemplate(ds); }
     }
     @Autowired RoleService roleService;
     @Autowired UserService userService;
@@ -54,7 +58,7 @@ class RoleServiceIntegrationTests {
 
     @BeforeEach void schema() {
         jdbc.execute("DROP ALL OBJECTS");
-        jdbc.execute("CREATE TABLE sys_user (id BIGINT AUTO_INCREMENT PRIMARY KEY, password VARCHAR(255) NOT NULL, real_name VARCHAR(64) NOT NULL, phone VARCHAR(20), email VARCHAR(254) NOT NULL UNIQUE, avatar VARCHAR(512), status INT NOT NULL, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL)");
+        jdbc.execute("CREATE TABLE sys_user (id BIGINT AUTO_INCREMENT PRIMARY KEY, password VARCHAR(255) NOT NULL, real_name VARCHAR(64) NOT NULL, phone VARCHAR(20), email VARCHAR(254) NOT NULL UNIQUE, status INT NOT NULL, created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL)");
         jdbc.execute("CREATE TABLE sys_role (id BIGINT AUTO_INCREMENT PRIMARY KEY, role_name VARCHAR(50) NOT NULL, role_code VARCHAR(50) NOT NULL UNIQUE, status INT NOT NULL, sort_order INT NOT NULL, remark VARCHAR(500), created_at TIMESTAMP NOT NULL, updated_at TIMESTAMP NOT NULL)");
         jdbc.execute("CREATE TABLE sys_user_role (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES sys_user(id), role_id BIGINT NOT NULL REFERENCES sys_role(id), created_at TIMESTAMP NOT NULL, UNIQUE(user_id, role_id))");
     }
@@ -80,7 +84,7 @@ class RoleServiceIntegrationTests {
         userService.RegUser(registration());
         assertEquals(roleId, jdbc.queryForObject("SELECT role_id FROM sys_user_role", Long.class));
         assertEquals(registeredId(), jdbc.queryForObject("SELECT user_id FROM sys_user_role", Long.class));
-        assertEquals(java.util.List.of("USER"), roleMapper.selectEnabledCodesByUserId(registeredId()));
+        assertEquals(List.of("USER"), roleMapper.selectEnabledCodesByUserId(registeredId()));
     }
     @Test void missingDefaultRoleRollsBackUserInsert() {
         assertThrows(BusinessException.class, () -> userService.RegUser(registration()));
@@ -115,5 +119,29 @@ class RoleServiceIntegrationTests {
         assertThrows(BusinessException.class, () -> roleService.bindRoleToUser(999L, role));
         userService.RegUser(registration());
         assertThrows(BusinessException.class, () -> roleService.bindRoleToUser(registeredId(), 999L));
+    }
+    @Test void userServiceReturnsOnlyEnabledRoles() {
+        createRole("USER");
+        Long admin = createRole("ADMIN");
+        userService.RegUser(registration());
+        Long id = registeredId();
+        roleService.bindRoleToUser(id, admin);
+        assertEquals(2, userService.getUserRoles(id).size());
+        assertTrue(userService.getUserRoles(id).contains("ADMIN"));
+        jdbc.update("UPDATE sys_role SET status=0 WHERE id=?", admin);
+        assertEquals(List.of("USER"), userService.getUserRoles(id));
+        jdbc.update("DELETE FROM sys_user_role WHERE user_id=?", id);
+        assertTrue(userService.getUserRoles(id).isEmpty());
+    }
+
+    @Test void userRoleQueryRejectsInvalidMissingOrDisabledUser() {
+        assertThrows(BusinessException.class, () -> userService.getUserRoles(null));
+        assertThrows(BusinessException.class, () -> userService.getUserRoles(0L));
+        assertThrows(BusinessException.class, () -> userService.getUserRoles(999L));
+        createRole("USER");
+        userService.RegUser(registration());
+        Long id = registeredId();
+        jdbc.update("UPDATE sys_user SET status=0 WHERE id=?", id);
+        assertThrows(BusinessException.class, () -> userService.getUserRoles(id));
     }
 }

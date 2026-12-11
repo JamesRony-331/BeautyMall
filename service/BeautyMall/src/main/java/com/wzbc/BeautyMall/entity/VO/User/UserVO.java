@@ -18,7 +18,7 @@ public class UserVO {
     /** 电子邮箱 */
     private String email;
 
-    /** 头像地址 */
-    private String avatar;
+
+    private Integer status;
 
 }

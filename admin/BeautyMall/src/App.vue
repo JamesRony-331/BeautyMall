@@ -57,7 +57,7 @@ watch(
               <h1>{{ route.meta.title }}</h1>
               <p>{{ route.meta.subtitle }}</p>
             </div>
-            <span class="page-mode">{{ route.name === 'users' ? '用户管理' : '静态预览' }}</span>
+            <span class="page-mode">在线管理</span>
           </div>
           <router-view :key="route.name" />
           <footer class="workspace-footer">

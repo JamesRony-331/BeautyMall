@@ -14,6 +14,4 @@ public class UserMsgDTO {
     @Size(max = 20)
     private String phone;
 
-    @Size(max = 512)
-    private String avatar;
 }

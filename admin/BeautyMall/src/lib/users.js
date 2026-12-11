@@ -6,19 +6,14 @@ export function createUsersApi({
   async function request(path, method = 'GET', body) {
     const login = ['/login', '/reg'].includes(path)
     const headers = login
-      ? { 'Content-Type': 'application/x-www-form-urlencoded' }
+      ? { 'Content-Type': 'application/json' }
       : { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` }
     let response
     try {
       response = await fetcher(`/api/sys-user${path}`, {
         method,
         headers,
-        body:
-          body === undefined
-            ? undefined
-            : login
-              ? new URLSearchParams(body).toString()
-              : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(15000),
       })
     } catch {
@@ -46,4 +41,10 @@ export function createUsersApi({
     edit: (id, body) => request(`/${encodeURIComponent(id)}/info`, 'PUT', body),
     disable: (id) => request(`/${encodeURIComponent(id)}/disable`, 'PUT'),
   }
+}
+
+export function userStatusLabel(status) {
+  if (status === 1 || status === '1') return '正常'
+  if (status === 0 || status === '0') return '已禁用'
+  return '状态未返回'
 }

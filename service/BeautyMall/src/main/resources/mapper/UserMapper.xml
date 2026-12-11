@@ -8,23 +8,22 @@
         <result column="real_name" property="realName"/>
         <result column="phone" property="phone"/>
         <result column="email" property="email"/>
-        <result column="avatar" property="avatar"/>
         <result column="status" property="status"/>
         <result column="created_at" property="createdAt"/>
         <result column="updated_at" property="updatedAt"/>
     </resultMap>
 
     <sql id="userColumns">
-        id, password, real_name, phone, email, avatar, status,
+        id, password, real_name, phone, email, status,
         created_at, updated_at
     </sql>
 
     <insert id="insert" parameterType="com.wzbc.BeautyMall.entity.PO.UserPO"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO `sys_user`
-            (password, real_name, phone, email, avatar, status, created_at, updated_at)
+            (password, real_name, phone, email, status, created_at, updated_at)
         VALUES
-            (#{password}, #{realName}, #{phone}, #{email}, #{avatar}, #{status},
+            (#{password}, #{realName}, #{phone}, #{email}, #{status},
              #{createdAt}, #{updatedAt})
     </insert>
 
@@ -40,7 +39,7 @@
     </select>
 
     <select id="selectPage" resultMap="userResultMap">
-        SELECT id, real_name, phone, email, avatar, status, created_at, updated_at
+        SELECT id, real_name, phone, email, status, created_at, updated_at
         FROM `sys_user`
         ORDER BY id DESC
         LIMIT #{start}, #{pageSize}
@@ -57,7 +56,6 @@
             <if test="realName != null">real_name = #{realName},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="email != null">email = #{email},</if>
-            <if test="avatar != null">avatar = #{avatar},</if>
             <if test="status != null">status = #{status},</if>
             updated_at = CURRENT_TIMESTAMP
         </set>

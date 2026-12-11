@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wzbc.BeautyMall.Mapper.ProductMapper">
+    <resultMap id="productMap" type="com.wzbc.BeautyMall.entity.PO.ProductPO">
+        <id column="id" property="id"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="product_name" property="productName"/>
+        <result column="subtitle" property="subtitle"/>
+        <result column="brand_name" property="brandName"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="status" property="status"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    <sql id="columns">id, category_id, product_name, subtitle, brand_name, cover_image, status, sort_order, created_at, updated_at</sql>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO product (category_id, product_name, subtitle, brand_name, cover_image, status, sort_order, created_at, updated_at)
+        VALUES (#{categoryId}, #{productName}, #{subtitle}, #{brandName}, #{coverImage}, #{status}, #{sortOrder}, #{createdAt}, #{updatedAt})
+    </insert>
+    <update id="updateById">
+        UPDATE product SET category_id=#{categoryId}, product_name=#{productName}, subtitle=#{subtitle},
+            brand_name=#{brandName}, status=#{status}, sort_order=#{sortOrder}, updated_at=#{updatedAt}
+        WHERE id=#{id}
+    </update>
+    <delete id="deleteById">DELETE FROM product WHERE id=#{id}</delete>
+    <select id="selectById" resultMap="productMap">
+        SELECT <include refid="columns"/> FROM product WHERE id=#{id}
+    </select>
+    <sql id="productFilters">
+        <where>
+            <if test="categoryIds != null">
+                <choose>
+                    <when test="categoryIds.size() > 0">
+                        AND category_id IN
+                        <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">#{categoryId}</foreach>
+                    </when>
+                    <otherwise>AND 1=0</otherwise>
+                </choose>
+            </if>
+            <if test="status != null">AND status=#{status}</if>
+        </where>
+    </sql>
+    <select id="selectList" resultMap="productMap">
+        SELECT <include refid="columns"/> FROM product
+        <include refid="productFilters"/>
+        ORDER BY sort_order DESC, id DESC
+    </select>
+    <select id="countProducts" resultType="int">
+        SELECT COUNT(*) FROM product
+        <include refid="productFilters"/>
+    </select>
+    <select id="selectPage" resultMap="productMap">
+        SELECT <include refid="columns"/> FROM product
+        <include refid="productFilters"/>
+        ORDER BY sort_order DESC, id DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+</mapper>

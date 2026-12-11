@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
-import { createUsersApi } from '../lib/users'
+import { createUsersApi, userStatusLabel } from '../lib/users'
 const token = ref(sessionStorage.getItem('beauty-admin-token') || '')
 const currentId = ref(sessionStorage.getItem('beauty-admin-id') || '')
 const router = useRouter()
@@ -120,7 +120,7 @@ onMounted(() => {
           >
           <el-table-column label="状态" min-width="90"
             ><template #default="{ row }">{{
-              Number(row.status) === 1 ? '正常' : '已禁用'
+              userStatusLabel(row.status)
             }}</template></el-table-column
           >
           <el-table-column label="操作" min-width="160" fixed="right"

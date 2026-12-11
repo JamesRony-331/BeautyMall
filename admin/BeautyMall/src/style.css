@@ -732,3 +732,11 @@ select:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* Shared modal sizing: confirmation / forms / small screens. */
+.el-message-box { width: 440px; max-width: calc(100vw - 32px); padding: 24px; box-sizing: border-box; }
+.el-message-box__content { padding: 16px 0 24px; line-height: 1.7; }
+.el-message-box__btns { gap: 10px; flex-wrap: wrap; }
+.el-message-box__btns .el-button { min-height: 44px; margin-left: 0; }
+.el-dialog { max-width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
+.el-message-box { max-height: calc(100dvh - 32px); overflow-y: auto; }

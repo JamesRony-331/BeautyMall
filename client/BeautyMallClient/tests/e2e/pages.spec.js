@@ -233,6 +233,74 @@ test('profile removes avatar input and adds address favorites and order navigati
 test('product catalog supports navigation search pagination and mobile layout', async ({
   page,
 }) => {
+  const products = Array.from({ length: 18 }, (_, index) => ({
+    id: index + 1,
+    categoryId: index < 2 ? 104 : 202,
+    productName: index < 2 ? `保湿精华 ${index + 1}` : `粉底 ${index + 1}`,
+    brandName: '测试品牌',
+    subtitle: '商品介绍',
+    status: 1,
+  }))
+  await page.route('**/api/catalog/list', (route) =>
+    route.fulfill({ json: { code: 200, data: products } }),
+  )
+  await page.route('**/api/category/list?status=1', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          { id: 104, parentId: 0, categoryName: '精华', status: 1 },
+          { id: 202, parentId: 0, categoryName: '粉底', status: 1 },
+        ],
+      },
+    }),
+  )
+  await page.route('**/api/catalog/skus', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: products.map((product) => ({
+          id: product.id,
+          productId: product.id,
+          skuName: '30ml',
+          price: 99,
+          stock: 12,
+          status: 1,
+          specValues: { 净含量: '30ml' },
+        })),
+      },
+    }),
+  )
+  await page.route('**/api/catalog/1', (route) =>
+    route.fulfill({ json: { code: 200, data: products[0] } }),
+  )
+  await page.route('**/api/catalog/1/skus', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            id: 1,
+            productId: 1,
+            skuName: '30ml',
+            price: 99,
+            stock: 12,
+            status: 1,
+            specValues: { 净含量: '30ml' },
+          },
+          {
+            id: 2,
+            productId: 1,
+            skuName: '50ml',
+            price: 139,
+            stock: 4,
+            status: 1,
+            specValues: { 净含量: '50ml' },
+          },
+        ],
+      },
+    }),
+  )
   await page.goto('/')
   await page
     .getByRole('navigation', { name: '主要导航' })
@@ -241,7 +309,7 @@ test('product catalog supports navigation search pagination and mobile layout', 
   await expect(page).toHaveURL(/\/products$/)
   await expect(page.locator('.product-item')).toHaveCount(8)
   const first = await page.locator('.product-item h2').first().textContent()
-  await page.getByRole('button', { name: '下一页' }).click()
+  await page.getByRole('button', { name: 'Go to next page' }).click()
   await expect(page).toHaveURL(/page=2/)
   await expect(page.locator('.product-item h2').first()).not.toHaveText(first)
   await page.getByRole('textbox', { name: '商品搜索关键词' }).fill('精华')
@@ -257,6 +325,12 @@ test('product catalog supports navigation search pagination and mobile layout', 
   await page.getByLabel('每页商品数量').selectOption('12')
   await expect(page.locator('.product-item')).toHaveCount(12)
   await page.getByLabel('每页商品数量').selectOption('8')
+  await page.locator('.product-item').first().click()
+  await expect(page).toHaveURL(/\/products\/1$/)
+  await page.getByRole('button', { name: '50ml' }).click()
+  await expect(page.getByText('¥139.00')).toBeVisible()
+  await expect(page.getByText('库存 4 件')).toBeVisible()
+  await page.getByRole('link', { name: '返回全部商品' }).click()
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(

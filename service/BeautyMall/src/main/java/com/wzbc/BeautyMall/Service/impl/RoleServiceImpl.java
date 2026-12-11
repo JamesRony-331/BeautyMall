@@ -1,5 +1,6 @@
 package com.wzbc.BeautyMall.Service.impl;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import com.wzbc.BeautyMall.Exception.BusinessException;
 import com.wzbc.BeautyMall.Mapper.RoleMapper;
 import com.wzbc.BeautyMall.Mapper.UserRoleMapper;
@@ -14,13 +15,12 @@ import java.time.LocalDateTime;
 
 @Service
 public class RoleServiceImpl implements RoleService {
-    private final RoleMapper roleMapper;
-    private final UserRoleMapper userRoleMapper;
+    @Autowired
+    private RoleMapper roleMapper;
+    @Autowired
+    private UserRoleMapper userRoleMapper;
 
-    public RoleServiceImpl(RoleMapper roleMapper, UserRoleMapper userRoleMapper) {
-        this.roleMapper = roleMapper;
-        this.userRoleMapper = userRoleMapper;
-    }
+
 
     @Override
     @Transactional

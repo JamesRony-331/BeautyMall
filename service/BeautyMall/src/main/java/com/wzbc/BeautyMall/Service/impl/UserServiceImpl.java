@@ -1,6 +1,7 @@
 package com.wzbc.BeautyMall.Service.impl;
 
 import com.wzbc.BeautyMall.Mapper.UserMapper;
+import com.wzbc.BeautyMall.Mapper.RoleMapper;
 import com.wzbc.BeautyMall.Exception.BusinessException;
 import com.wzbc.BeautyMall.entity.DTO.Token.TokenUserDTO;
 import com.wzbc.BeautyMall.entity.DTO.UserDTO.UserPasswordDTO;
@@ -30,6 +31,15 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private RoleService roleService;
+
+    @Autowired
+    private RoleMapper roleMapper;
+
+    @Override
+    public List<String> getUserRoles(Long userId) {
+        requireUser(userId);
+        return roleMapper.selectEnabledCodesByUserId(userId);
+    }
 
     @Override
     @Transactional
@@ -81,8 +91,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUserInfo(Long userId, UserMsgDTO userMsgDTO) {
         requireUser(userId);
-        if (userMsgDTO.getRealName() == null && userMsgDTO.getPhone() == null
-                && userMsgDTO.getAvatar() == null) {
+        if (userMsgDTO.getRealName() == null && userMsgDTO.getPhone() == null) {
             throw new BusinessException("请至少填写一项用户资料");
         }
         UserPO userPO = CopyTools.copy(userMsgDTO, UserPO.class);
@@ -141,7 +150,7 @@ public class UserServiceImpl implements UserService {
     public void editUser(Long id, UserEditDTO dto) {
         findUser(id);
         if (dto.getRealName() == null && dto.getPhone() == null
-                && dto.getEmail() == null && dto.getAvatar() == null) {
+                && dto.getEmail() == null) {
             throw new BusinessException("请至少填写一项用户资料");
         }
         if (dto.getEmail() != null) {

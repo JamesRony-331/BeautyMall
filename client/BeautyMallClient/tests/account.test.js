@@ -22,7 +22,7 @@ test('avatars allow https but reject executable or insecure schemes', () => {
   assert.equal(safeAvatar('javascript:alert(1)'), '')
   assert.equal(safeAvatar('https://example.com/a.jpg'), 'https://example.com/a.jpg')
 })
-test('login sends form encoded credentials and returns server payload', async () => {
+test('login sends JSON credentials and returns server payload', async () => {
   let request
   const api = createAccountApi({
     fetcher: async (url, options) => {
@@ -34,7 +34,7 @@ test('login sends form encoded credentials and returns server payload', async ()
     token: 'token',
   })
   assert.equal(request.url, '/api/sys-user/login')
-  assert.equal(new URLSearchParams(request.body).get('email'), 'a+b@example.com')
+  assert.equal(JSON.parse(request.body).email, 'a+b@example.com')
   assert.equal(request.method, 'POST')
 })
 test('profile update uses JSON and bearer token', async () => {

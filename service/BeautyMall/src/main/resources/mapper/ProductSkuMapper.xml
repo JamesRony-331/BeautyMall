@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wzbc.BeautyMall.Mapper.ProductSkuMapper">
+    <resultMap id="skuMap" type="com.wzbc.BeautyMall.entity.PO.ProductSkuPO">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="barcode" property="barcode"/>
+        <result column="spec_values" property="specValues" typeHandler="com.wzbc.BeautyMall.Mapper.typehandler.JsonNodeTypeHandler"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="price" property="price"/>
+        <result column="stock" property="stock"/>
+        <result column="status" property="status"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    <!-- 图片为空时使用商品封面；数据库仍保留空值以便随商品封面更新。 -->
+    <sql id="columns">
+        s.id, s.product_id, s.sku_code, s.sku_name, s.barcode, s.spec_values,
+        COALESCE(NULLIF(TRIM(s.image_url), ''), p.cover_image) AS image_url,
+        s.price, s.stock, s.status, s.sort_order, s.created_at, s.updated_at
+    </sql>
+    <select id="selectById" resultMap="skuMap">
+        SELECT <include refid="columns"/> FROM product_sku s LEFT JOIN product p ON p.id=s.product_id WHERE s.id=#{id}
+    </select>
+    <select id="selectByCode" resultMap="skuMap">
+        SELECT <include refid="columns"/> FROM product_sku s LEFT JOIN product p ON p.id=s.product_id WHERE s.sku_code=#{skuCode}
+    </select>
+    <select id="selectList" resultMap="skuMap">
+        SELECT <include refid="columns"/> FROM product_sku s LEFT JOIN product p ON p.id=s.product_id
+        <where><if test="productId != null">s.product_id=#{productId}</if></where>
+        ORDER BY s.sort_order DESC, s.id ASC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO product_sku (product_id, sku_code, sku_name, barcode, spec_values, image_url, price, stock, status, sort_order, created_at, updated_at)
+        VALUES (#{productId}, #{skuCode}, #{skuName}, #{barcode}, #{specValues,typeHandler=com.wzbc.BeautyMall.Mapper.typehandler.JsonNodeTypeHandler}, #{imageUrl}, #{price}, #{stock}, #{status}, #{sortOrder}, #{createdAt}, #{updatedAt})
+    </insert>
+    <update id="updateById">
+        UPDATE product_sku SET product_id=#{productId}, sku_code=#{skuCode}, sku_name=#{skuName}, barcode=#{barcode}, spec_values=#{specValues,typeHandler=com.wzbc.BeautyMall.Mapper.typehandler.JsonNodeTypeHandler}, image_url=#{imageUrl}, price=#{price}, stock=#{stock}, status=#{status}, sort_order=#{sortOrder}, updated_at=#{updatedAt}
+        WHERE id=#{id}
+    </update>
+    <delete id="deleteById">DELETE FROM product_sku WHERE id=#{id}</delete>
+</mapper>

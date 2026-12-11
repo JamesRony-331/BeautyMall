@@ -46,7 +46,7 @@ public class AGlobalExceptionHandlerController extends ABaseController {
             ajaxResponse.setMsg(STATUC_ERROR);
         } else {
             ajaxResponse.setCode(ResponseCodeEnum.CODE_500.getCode());
-            ajaxResponse.setInfo(ResponseCodeEnum.CODE_500.getMsg());
+            ajaxResponse.setInfo(e.getMessage());
             ajaxResponse.setMsg(STATUC_ERROR);
         }
         return ajaxResponse;

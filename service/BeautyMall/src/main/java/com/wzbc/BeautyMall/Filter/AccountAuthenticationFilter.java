@@ -1,5 +1,7 @@
 package com.wzbc.BeautyMall.Filter;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wzbc.BeautyMall.Exception.BusinessException;
 import com.wzbc.BeautyMall.Mapper.UserMapper;
@@ -20,21 +22,25 @@ import com.wzbc.BeautyMall.Mapper.RoleMapper;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 /** 校验 JWT 及数据库中的账号状态，阻止禁用或删除的用户继续使用旧 Token。 */
+@Component
 public class AccountAuthenticationFilter extends OncePerRequestFilter {
-    private final UserMapper userMapper;
-    private final ObjectMapper objectMapper;
-    private final RoleMapper roleMapper;
+    @Autowired
+    private UserMapper userMapper;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @Autowired
+    private RoleMapper roleMapper;
 
-    public AccountAuthenticationFilter(UserMapper userMapper, ObjectMapper objectMapper, RoleMapper roleMapper) {
-        this.userMapper = userMapper;
-        this.roleMapper = roleMapper;
-        this.objectMapper = objectMapper;
-    }
+
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        return "/sys-user/login".equals(path) || "/sys-user/reg".equals(path);
+        return "/sys-user/login".equals(path) || "/sys-user/reg".equals(path)
+                || ("GET".equals(request.getMethod()) && (
+                    "/images/product-default.svg".equals(path)
+                    || path.equals("/category") || path.startsWith("/category/")
+                    || path.equals("/catalog") || path.startsWith("/catalog/")));
     }
 
     @Override

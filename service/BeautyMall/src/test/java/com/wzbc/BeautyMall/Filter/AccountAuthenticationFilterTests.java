@@ -1,6 +1,14 @@
 package com.wzbc.BeautyMall.Filter;
 
+import com.wzbc.BeautyMall.Mapper.RoleMapper;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+import java.util.List;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.test.util.ReflectionTestUtils;
 import com.wzbc.BeautyMall.Mapper.UserMapper;
 import com.wzbc.BeautyMall.entity.DTO.Token.TokenUserDTO;
 import com.wzbc.BeautyMall.entity.PO.UserPO;
@@ -27,10 +35,14 @@ class AccountAuthenticationFilterTests {
                     user.setStatus(status);
                     return user;
                 });
-        var roles = (com.wzbc.BeautyMall.Mapper.RoleMapper) Proxy.newProxyInstance(
-                UserMapper.class.getClassLoader(), new Class<?>[]{com.wzbc.BeautyMall.Mapper.RoleMapper.class},
-                (proxy, method, args) -> java.util.List.of("ADMIN", "USER"));
-        return new AccountAuthenticationFilter(mapper, new ObjectMapper(), roles);
+        var roles = (RoleMapper) Proxy.newProxyInstance(
+                UserMapper.class.getClassLoader(), new Class<?>[]{RoleMapper.class},
+                (proxy, method, args) -> List.of("ADMIN", "USER"));
+        AccountAuthenticationFilter filter = new AccountAuthenticationFilter();
+        ReflectionTestUtils.setField(filter, "userMapper", mapper);
+        ReflectionTestUtils.setField(filter, "objectMapper", new ObjectMapper());
+        ReflectionTestUtils.setField(filter, "roleMapper", roles);
+        return filter;
     }
 
     private MockHttpServletResponse perform(String path, String token, Integer status, boolean allowed) throws Exception {
@@ -73,17 +85,17 @@ class AccountAuthenticationFilterTests {
         assertEquals(200, perform("/sys-user/login", null, null, true).getStatus());
     }
     @Test void expiredTokenRejected() throws Exception {
-        String key = (String) org.springframework.test.util.ReflectionTestUtils
+        String key = (String) ReflectionTestUtils
                 .getField(TokenUserDTO.class, "SECRET_KEY");
-        String token = io.jsonwebtoken.Jwts.builder().setSubject("1")
-                .setExpiration(new java.util.Date(System.currentTimeMillis() - 60000))
-                .signWith(io.jsonwebtoken.SignatureAlgorithm.HS256, key).compact();
+        String token = Jwts.builder().setSubject("1")
+                .setExpiration(new Date(System.currentTimeMillis() - 60000))
+                .signWith(SignatureAlgorithm.HS256, key).compact();
         assertEquals(401, perform("/sys-user/info", token, 1, false).getStatus());
     }
     @Test void wrongSignatureRejected() throws Exception {
-        String token = io.jsonwebtoken.Jwts.builder().setSubject("1")
-                .setExpiration(new java.util.Date(System.currentTimeMillis() + 60000))
-                .signWith(io.jsonwebtoken.security.Keys.secretKeyFor(io.jsonwebtoken.SignatureAlgorithm.HS256))
+        String token = Jwts.builder().setSubject("1")
+                .setExpiration(new Date(System.currentTimeMillis() + 60000))
+                .signWith(Keys.secretKeyFor(SignatureAlgorithm.HS256))
                 .compact();
         assertEquals(401, perform("/sys-user/info", token, 1, false).getStatus());
     }

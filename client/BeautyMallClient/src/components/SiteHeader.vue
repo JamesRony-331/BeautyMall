@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { User, Menu, Close } from '@element-plus/icons-vue'
+import { User, Menu, Close, ShoppingCart } from '@element-plus/icons-vue'
 import { session } from '../stores/session'
 const open = ref(false)
 const route = useRoute()
@@ -32,6 +32,9 @@ watch(
         <router-link to="/#guide">智能导购 <span class="nav-soon">即将开放</span></router-link>
       </nav>
       <div class="header-actions">
+        <router-link to="/cart" class="account-link" aria-label="购物车"
+          ><el-icon><ShoppingCart /></el-icon><span>购物车</span></router-link
+        >
         <router-link :to="session.token ? '/profile' : '/login'" class="account-link"
           ><el-icon><User /></el-icon
           ><span>{{ session.token ? '个人中心' : '登录 / 注册' }}</span></router-link
